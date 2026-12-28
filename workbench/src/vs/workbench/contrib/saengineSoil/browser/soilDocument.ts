@@ -298,7 +298,7 @@ export type PlanningNumberKey = 'roadWidth' | 'height' | 'storeys' | 'groundCove
 /** The use a new planning check starts with: residential (A1-A4). */
 export const PLANNING_DEFAULT_USE = 'A1-A4';
 
-/** A planning check (`saengine.gis.planning.check`). */
+/** A planning check (`saengine.geo.planning.check`). */
 export interface IPlanningCheck {
 	readonly authority?: string;
 	readonly source?: string;
@@ -548,7 +548,7 @@ export const GEO_HAZARDS: readonly { readonly key: string; readonly label: strin
 	{ key: 'groundwaterContamination', label: localize('soil.hz.groundwater', "Ground water contamination") },
 ];
 
-/** One adequacy check of the borings (`saengine.soil.investigation.check`). */
+/** One adequacy check of the borings (`saengine.ground.investigation.check`). */
 export interface IInvestigationCheck {
 	readonly id: string;
 	readonly item: string;
@@ -567,7 +567,7 @@ export interface IInvestigationResult {
 	readonly checks: readonly IInvestigationCheck[];
 }
 
-/** The site's chemistry (`saengine.soil.chemistry.site`). */
+/** The site's chemistry (`saengine.ground.chemistry.site`). */
 export interface IChemistryResult {
 	readonly covered: boolean;
 	readonly code: string;
@@ -741,7 +741,7 @@ export interface ISoilLocationResult {
 	/** The same in project coordinates [mm], an open ring of [x, y]. */
 	readonly outlineProject?: readonly (readonly number[])[] | null;
 	readonly outlineSource?: string;
-	/** The plot as `saengine.gis.plot.describe` measures it; null without one. */
+	/** The plot as `saengine.geo.plot.describe` measures it; null without one. */
 	readonly plot?: ISitePlot | null;
 	/** The plot's planning compliance; null until the plot has a planning entry. */
 	readonly planning?: IPlanningCheck | null;
@@ -875,7 +875,7 @@ export interface IOpenInQgisResult {
 
 /*
  * The results as the editor shows them. The backend's own shape (what `soil_report()` in
- * `python/src/saengine/soil/report.py` returns, `IBackendSoilReport` below) is read into these by
+ * `python/src/saengine/ground/report.py` returns, `IBackendSoilReport` below) is read into these by
  * `readSoilResults`, the one place that knows the backend's field names.
  */
 
@@ -1051,7 +1051,7 @@ export interface IStrataFence {
 	readonly schematic: boolean;
 }
 
-/** The 3D stratigraphy of the site, as `saengine.soil.stratigraphy.build` returns it (m). */
+/** The 3D stratigraphy of the site, as `saengine.ground.stratigraphy.build` returns it (m). */
 export interface IStratigraphy {
 	readonly correlateBy: string;
 	readonly units: readonly IStrataUnit[];
@@ -1074,11 +1074,11 @@ export interface ISoilResults {
 	readonly boreholes?: readonly IBoreholeResult[];
 	/** The lowest qa of all boreholes for each footing size. */
 	readonly bearing?: IBearingResult;
-	/** The 3D stratigraphy and the fence diagrams (saengine.soil.stratigraphy), when the backend gives them. */
+	/** The 3D stratigraphy and the fence diagrams (saengine.ground.stratigraphy), when the backend gives them. */
 	readonly stratigraphy?: IStratigraphy;
-	/** Adequacy of the borings by the project's code pack (saengine.soil.investigation). */
+	/** Adequacy of the borings by the project's code pack (saengine.ground.investigation). */
 	readonly investigation?: IInvestigationResult;
-	/** The ground's aggression to buried concrete and steel (saengine.soil.chemistry). */
+	/** The ground's aggression to buried concrete and steel (saengine.ground.chemistry). */
 	readonly chemistry?: IChemistryResult;
 	/** Peak ground acceleration used for liquefaction [g], and where it came from. */
 	readonly pga?: number;
@@ -1152,7 +1152,7 @@ export interface IBackendSettlement {
 	readonly estimated?: Maybe<readonly number[]>;
 }
 
-/** What `soil_report()` (python/src/saengine/soil/report.py) returns. */
+/** What `soil_report()` (python/src/saengine/ground/report.py) returns. */
 export interface IBackendSoilReport {
 	readonly boreholes?: readonly {
 		readonly id: string;
@@ -1718,7 +1718,7 @@ export const LAYER_FIELDS: readonly IFieldSpec[] = [
 /**
  * Whether a layer is a silt with neither a PI nor a cu, from its own row or its lab samples
  * (a PI needs both LL and PL): the backend then treats it as non-plastic (granular), so the
- * Data view asks whether it is plastic. The samples are the backend's (`saengine.soil.profile`):
+ * Data view asks whether it is plastic. The samples are the backend's (`saengine.ground.profile`):
  * those from the layer's top (inclusive) to its bottom; for the last layer with none of its
  * own, every sample from its top down.
  */

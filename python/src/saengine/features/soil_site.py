@@ -191,7 +191,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
                 "Set the site latitude and longitude to position the site on a geographic map."
             )
         if fid == "soilSite.basemap":
-            from saengine.gis.crs import Grid
+            from saengine.geo.crs import Grid
 
             grid = Grid(site)
             coords = [grid.to_wgs84(bh.x, bh.y) for bh in report.boreholes]
@@ -241,7 +241,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         soil_text = (
             soil_path.read_text(encoding="utf-8") if soil_path and soil_path.is_file() else None
         )
-        from saengine.gis import hazard_lookup
+        from saengine.geo import hazard_lookup
 
         offer = hazard_lookup.offers(settings_text, soil_text, str(ctx.root))
         rows = [
@@ -282,7 +282,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             raise FeatureInputError(
                 "A site latitude and longitude are needed to transform project coordinates."
             )
-        from saengine.gis.crs import Grid
+        from saengine.geo.crs import Grid
 
         lat, lon = Grid(site).to_wgs84(values["xM"] * 1000, values["yM"] * 1000)
         easting, northing = Grid(site).to_btm(values["xM"] * 1000, values["yM"] * 1000)
@@ -313,7 +313,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilSite.plotBoundaries":
-        from saengine.gis.crs import Grid
+        from saengine.geo.crs import Grid
 
         if site.boundary:
             grid = Grid(site) if site.georeferenced else None
@@ -360,7 +360,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         "soilSite.rightOfWay",
         "soilSite.landUseMap",
     }:
-        from saengine.gis.crs import Grid
+        from saengine.geo.crs import Grid
 
         if site.boundary:
             grid = Grid(site) if site.georeferenced else None
@@ -552,7 +552,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             raise FeatureInputError(
                 "A georeferenced site is required to export map features to KMZ."
             )
-        from saengine.gis.crs import Grid
+        from saengine.geo.crs import Grid
 
         grid = Grid(site)
         parts = [

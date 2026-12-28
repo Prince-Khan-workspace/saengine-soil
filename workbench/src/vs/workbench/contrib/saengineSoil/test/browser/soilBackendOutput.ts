@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /*
- * Real output of the backend's `saengine.soil.report.soil_report()` for the first two boreholes
+ * Real output of the backend's `saengine.ground.report.soil_report()` for the first two boreholes
  * of a Dhaka-like test report (soft silty clay over loose to medium dense silty fine sand, water
  * table 1.5 m) with the sample project's settings (zone 0.28, site class SD), trimmed to keep the
  * file small: per borehole the first 8 SPT records and liquefaction points, four bearing cells,

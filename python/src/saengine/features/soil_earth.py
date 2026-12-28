@@ -10,7 +10,7 @@ import math
 from typing import Any
 
 from saengine.features import FeatureContext, FeatureInputError, feature, number, result, table
-from saengine.soil.earth_pressure import rankine_active, rankine_passive
+from saengine.ground.earth_pressure import rankine_active, rankine_passive
 
 _COMMON = [
     number("height", "Retained height", 4.0, unit="m", min=0.1),
@@ -202,8 +202,8 @@ def surcharge(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]:
 )
 def ultimate_bearing(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]:
     """The general bearing capacity equation for a footing, with its factors and the allowable pressure."""
-    from saengine.report.clauses import in_force
-    from saengine.soil import bearing
+    from saengine.codes.report_clauses import in_force
+    from saengine.ground import bearing
 
     b, l_, df = values["width"], values["length"], values["depth"]
     if values["fs"] <= 0:

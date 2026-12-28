@@ -313,7 +313,7 @@ export class SoilMapView extends Disposable {
 	/**
 	 * The plot: drawn on the map or the grid (corners dragged, picked and deleted), or typed as a
 	 * rectangle at the project point; its area, sides and the setbacks that leave the buildable
-	 * envelope (measured by the backend, saengine.gis.plot).
+	 * envelope (measured by the backend, saengine.geo.plot).
 	 */
 	private renderPlotPanel(heading: (text: string) => HTMLElement, row: (label: string, value: string, title?: string) => HTMLElement): void {
 		const { report, location } = this.host;
@@ -531,7 +531,7 @@ export class SoilMapView extends Disposable {
 	// ───────────────────────────── planning compliance ─────────────────────────────
 
 	/**
-	 * Planning compliance of the plot (saengine.gis.planning, the code pack's planning table):
+	 * Planning compliance of the plot (saengine.geo.planning, the code pack's planning table):
 	 * the use and the road width it is checked for, FAR and MGC permitted, the setbacks Table 2
 	 * asks for against those entered, and the area statement from the building model (or areas
 	 * typed in); with the building code's own site rules (the pack's planning.buildingCode):

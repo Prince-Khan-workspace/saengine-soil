@@ -10,14 +10,15 @@ import math
 
 import pytest
 
+from saengine.ground import bearing, liquefaction, site_class
+from saengine.ground.profile import GAMMA_W, PA, Profile, dilatancy, peck_cn, rod_factor
+from saengine.ground.report import classify, footing_settlement
+from saengine.ground.settlement import permissible, settlement
 from saengine.library import code_data
 from saengine.library.export import json_schema
 from saengine.library.settings import default_project_settings
 from saengine.library.soil import SoilReport
-from saengine.soil import bearing, liquefaction, site_class, soil_report
-from saengine.soil.profile import GAMMA_W, PA, Profile, dilatancy, peck_cn, rod_factor
-from saengine.soil.report import classify, footing_settlement
-from saengine.soil.settlement import permissible, settlement
+from saengine.soil import soil_report
 
 
 def profile(borehole: dict, **design: object) -> Profile:

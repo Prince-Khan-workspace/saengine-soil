@@ -9,9 +9,10 @@ import math
 import pytest
 from pydantic import ValidationError
 
+from saengine.ground import lab
+from saengine.ground.profile import GAMMA_W, Profile
 from saengine.library.soil import Grading, Sample, SoilReport, SptRecord, check
-from saengine.soil import lab, soil_report
-from saengine.soil.profile import GAMMA_W, Profile
+from saengine.soil import soil_report
 
 # ─────────────────────────────── SPT ───────────────────────────────
 
@@ -99,7 +100,7 @@ def test_spt_half_entered_rows_keep_the_report_readable() -> None:
 
 
 def test_spt_correcting_increments_after_a_save_changes_n() -> None:
-    from saengine.soil.report import dumps, parse
+    from saengine.ground.report import dumps, parse
 
     text = json.dumps(
         {

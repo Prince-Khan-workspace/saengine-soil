@@ -159,7 +159,7 @@ def _vs30_from_profile(rows: list[tuple[float, float, float]]) -> float:
 def _screen_all(
     report: Any, pga: float, magnitude: float, ctx: Any
 ) -> list[tuple[Any, Any, dict[str, Any]]]:
-    from saengine.soil import liquefaction
+    from saengine.ground import liquefaction
 
     modified = report.model_copy(
         update={
@@ -500,7 +500,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilSeismic.retainingDisplacement":
-        from saengine.soil.earth_pressure import rankine_active
+        from saengine.ground.earth_pressure import rankine_active
 
         h = values["heightM"]
         pmax = rankine_active(values["phiDeg"]) * values["soilGammaKnM3"] * h
@@ -534,8 +534,8 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         )
 
     report = require_report(ctx)
-    from saengine.report.clauses import in_force
-    from saengine.soil import site_class
+    from saengine.codes.report_clauses import in_force
+    from saengine.ground import site_class
 
     if fid == "soilSeismic.siteClassMap":
         rows = []
@@ -879,7 +879,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
                     ],
                 )
             from saengine.codes import context as code_context
-            from saengine.fem import spectral_hazard
+            from saengine.structural import spectral_hazard
 
             site_class_id = settings.site.siteClass
             try:
@@ -1020,7 +1020,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilSeismic.amplificationFactor":
-        from saengine.fem import spectra
+        from saengine.structural import spectra
 
         period = values["periodS"]
         settings = ctx.settings()

@@ -436,7 +436,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilDesign.earthPressureCoefficients":
-        from saengine.soil.earth_pressure import rankine_active, rankine_passive
+        from saengine.ground.earth_pressure import rankine_active, rankine_passive
 
         rows = []
         for row in data:
@@ -491,10 +491,10 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             report.boreholes[0],
         )
         prof = profile(report, bh)
-        from saengine.report.clauses import in_force
-        from saengine.soil import bearing as bearing_engine
-        from saengine.soil import piles as pile_engine
-        from saengine.soil import settlement as settlement_engine
+        from saengine.codes.report_clauses import in_force
+        from saengine.ground import bearing as bearing_engine
+        from saengine.ground import piles as pile_engine
+        from saengine.ground import settlement as settlement_engine
 
         b = values.get("widthM", report.design.subgradeWidth / 1000)
         l = values.get("lengthM", b)
@@ -833,7 +833,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilDesign.sensitivityStudy":
-        from saengine.soil import bearing as bearing_engine
+        from saengine.ground import bearing as bearing_engine
 
         layer = prof.layer_at(df)
         if layer is None:

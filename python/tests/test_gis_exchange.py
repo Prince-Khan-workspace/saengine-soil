@@ -188,7 +188,7 @@ def test_round_trip_through_gis_import(project: Path, suffix: str) -> None:
 
 
 def test_a_moved_point_moves_the_borehole_and_drops_its_btm(tmp_path: Path) -> None:
-    from saengine.gis.crs import wgs84_to_btm
+    from saengine.geo.crs import wgs84_to_btm
 
     e, n = wgs84_to_btm(23.80, 90.40)
     soil = {
@@ -198,7 +198,7 @@ def test_a_moved_point_moves_the_borehole_and_drops_its_btm(tmp_path: Path) -> N
         ]
     }
     # BH-1 0.004 m away (an export's rounding): kept in BTM; BH-2 moved about 100 m.
-    from saengine.gis.crs import btm_to_wgs84
+    from saengine.geo.crs import btm_to_wgs84
 
     lat1, lon1 = btm_to_wgs84(e + 0.004, n)
     lat2, lon2 = btm_to_wgs84(e + 150, n)
@@ -225,7 +225,7 @@ def test_a_moved_point_moves_the_borehole_and_drops_its_btm(tmp_path: Path) -> N
 
 
 def test_import_points_in_btm_with_attribute_mapping(tmp_path: Path) -> None:
-    from saengine.gis.crs import wgs84_to_btm
+    from saengine.geo.crs import wgs84_to_btm
 
     e, n = wgs84_to_btm(23.80, 90.40)
     data = {

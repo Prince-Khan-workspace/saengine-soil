@@ -796,7 +796,7 @@ def import_soil(path: str, soil_text: str | None = None) -> dict[str, Any]:
 
     The editor asks with an empty report and merges the boreholes itself, asking the engineer
     what to do with an id the report already has (replace, keep both, skip)."""
-    from saengine.soil.report import dumps, messages, parse
+    from saengine.ground.report import dumps, messages, parse
 
     exchange = EXCHANGE_FORMATS.get(Path(path).suffix.lower())
     if exchange is not None:  # Alpha 9 L8: AGS4 and DIGGS, with the unmapped fields as notes
@@ -894,7 +894,7 @@ EXCHANGE_FORMATS: dict[str, tuple[Any, Any]] = {
 def export_soil(path: str, soil_text: str) -> dict[str, Any]:
     """Write the soil report's boreholes as AGS4 (.ags) or DIGGS (.xml) by the extension of
     ``path``: ``{"path", "notes"}`` (what was not written), or ``{"problems"}``."""
-    from saengine.soil.report import parse
+    from saengine.ground.report import parse
 
     exchange = EXCHANGE_FORMATS.get(Path(path).suffix.lower())
     if exchange is None:

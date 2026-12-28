@@ -20,9 +20,9 @@ shear modulus reduction and damping:
   for rock outcrop input, effective shear strain ``γ_eff = ratio · max|γ(t)|``, iterated until
   relative changes in both ``G`` and ``ξ`` fall below the pack's tolerance or ``maxIterations``.
 - **Input motions.** Uses the project's time-history records from Project Settings via
-  :func:`saengine.fem.records.read_acceleration` when available, or generates synthetic
+  :func:`saengine.structural.records.read_acceleration` when available, or generates synthetic
   spectrum-compatible rock outcrop motions matched to the rock target spectrum with
-  :func:`saengine.fem.spectral_matching.match`.
+  :func:`saengine.structural.spectral_matching.match`.
 - **Outputs.** Surface 5 %-damped response spectra (per motion and mean), spectral amplification
   against period, transfer function ``|H(f)|``, depth profiles of peak shear strain, PGA, max
   shear stress, final ``G/Gmax`` and damping, mean short/long-period amplification factors, and
@@ -44,11 +44,11 @@ import numpy as np
 
 from saengine.codes import context as code_context
 from saengine.codes.registry import CodePackError
-from saengine.fem import records, spectral_matching
+from saengine.ground import code_data
+from saengine.ground.profile import Profile, SoilLayer
 from saengine.library.settings import ProjectSettings
 from saengine.library.soil import SoilReport
-from saengine.soil import code_data
-from saengine.soil.profile import Profile, SoilLayer
+from saengine.structural import records, spectral_matching
 
 #: Standard gravitational acceleration [m/s²].
 G = 9.80665
@@ -768,7 +768,7 @@ def run_site_response(
     synthetic_count: int | None = None,
 ) -> dict[str, Any]:
     """Run 1D equivalent-linear site response on a borehole of the soil report."""
-    from saengine.soil import report as soil_report_mod
+    from saengine.ground import report as soil_report_mod
 
     report, problems, _ = soil_report_mod.parse_boreholes(soil_text)
     if report is None:

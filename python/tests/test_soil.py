@@ -10,19 +10,20 @@ import math
 import pytest
 from pydantic import ValidationError
 
-from saengine.library.export import json_schema
-from saengine.library.settings import default_project_settings
-from saengine.library.soil import SoilReport, is_placeholder
-from saengine.soil import allowable_bearing, bearing, liquefaction, piles, site_class, soil_report
-from saengine.soil import report as report_module
-from saengine.soil.profile import GAMMA_W, PA, Profile, rod_factor
-from saengine.soil.settlement import (
+from saengine.ground import bearing, liquefaction, piles, site_class
+from saengine.ground import report as report_module
+from saengine.ground.profile import GAMMA_W, PA, Profile, rod_factor
+from saengine.ground.settlement import (
     influence_depth,
     settlement,
     steinbrenner_i1,
     strain_influence,
     stress_increase,
 )
+from saengine.library.export import json_schema
+from saengine.library.settings import default_project_settings
+from saengine.library.soil import SoilReport, is_placeholder
+from saengine.soil import allowable_bearing, soil_report
 
 
 def report(*boreholes: dict, **design: object) -> SoilReport:
@@ -944,7 +945,7 @@ def test_meyerhof_bowles_takes_the_sand_test_not_the_clay_above() -> None:
 def test_no_qa_when_the_clay_consolidation_cannot_be_estimated(monkeypatch) -> None:
     # A pack without modulus numbers: a soft clay without Cc and e0 would settle by an unknown
     # amount, so there is no qa rather than one that leaves its consolidation out (SO-1).
-    from saengine.soil import settlement as soil_settlement
+    from saengine.ground import settlement as soil_settlement
 
     monkeypatch.setattr(soil_settlement, "modulus_rules", lambda: None)
     hole = {"id": "BH", "layers": [{"top": 0, "bottom": 9000, "soilType": "clay", "cu": 20}]}
