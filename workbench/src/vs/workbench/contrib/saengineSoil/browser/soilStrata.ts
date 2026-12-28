@@ -14,7 +14,7 @@ import { ISiteResponseState, renderSiteResponse } from './soilSiteResponse.js';
 /*
  * The Strata view of the soil report: the 3D stratigraphy of the site as a block diagram (the
  * correlated units between the interpolated surfaces, turned by azimuth and tilt) and the fence
- * diagrams through the boreholes, drawn from `saengine.soil.stratigraphy` (the backend's soil
+ * diagrams through the boreholes, drawn from `saengine.ground.stratigraphy` (the backend's soil
  * results). The fences and the correlation are stored in the report's `stratigraphy`. The 1D
  * site response of a borehole's column follows the diagrams (soilSiteResponse.ts).
  */

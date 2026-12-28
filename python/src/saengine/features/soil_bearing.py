@@ -167,7 +167,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         )
     if fid == "soilBearing.presumptiveValues":
         from saengine.codes import context as code_context
-        from saengine.report.clauses import in_force
+        from saengine.codes.report_clauses import in_force
 
         with in_force(ctx.root):
             shallow = code_context.table("foundations").shallow
@@ -434,9 +434,9 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
     l = values.get("lengthM", b)
     df = values.get("depthM", report.design.subgradeDepth / 1000)
     q = values.get("pressureKpa", 100.0)
-    from saengine.report.clauses import in_force
-    from saengine.soil import bearing as bearing_engine
-    from saengine.soil import settlement as settlement_engine
+    from saengine.codes.report_clauses import in_force
+    from saengine.ground import bearing as bearing_engine
+    from saengine.ground import settlement as settlement_engine
 
     if fid in {
         "soilBearing.bearingContours",

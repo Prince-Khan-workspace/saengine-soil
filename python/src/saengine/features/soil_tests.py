@@ -306,7 +306,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         "soilTests.particleSizeAnalysis",
         "soilTests.ucsTest",
     }:
-        from saengine.soil import lab
+        from saengine.ground import lab
 
         rows = []
         for bh, sample, i in records:

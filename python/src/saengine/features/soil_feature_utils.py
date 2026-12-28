@@ -99,7 +99,7 @@ def borehole(report: Any, identifier: str | None = None) -> Any:
 
 
 def profile(report: Any, bh: Any) -> Any:
-    from saengine.soil.profile import Profile
+    from saengine.ground.profile import Profile
 
     return Profile(report, bh)
 

@@ -54,8 +54,8 @@ def _read_text(ctx: Any, relative: str) -> str | None:
 
 
 def _report_output(ctx: Any, report: Any) -> dict[str, Any]:
-    from saengine.report.clauses import in_force
-    from saengine.soil.report import soil_report
+    from saengine.codes.report_clauses import in_force
+    from saengine.ground.report import soil_report
 
     with in_force(ctx.root):
         return soil_report(
@@ -319,8 +319,8 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilReport.designValuesTable":
-        from saengine.report.clauses import in_force
-        from saengine.soil import bearing as bearing_engine
+        from saengine.codes.report_clauses import in_force
+        from saengine.ground import bearing as bearing_engine
 
         rows = []
         with in_force(ctx.root):
@@ -404,7 +404,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
                 ],
             )
         if fid == "soilReport.locationPlanFigure":
-            from saengine.gis.crs import Grid
+            from saengine.geo.crs import Grid
 
             if report.site is None or not report.site.georeferenced:
                 raise FeatureInputError(
@@ -570,7 +570,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             ],
         )
     if fid == "soilReport.testCertificates":
-        from saengine.soil import lab
+        from saengine.ground import lab
 
         rows = []
         for bh in report.boreholes:

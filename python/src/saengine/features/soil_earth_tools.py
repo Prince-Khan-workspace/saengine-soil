@@ -223,8 +223,8 @@ def _least_surcharge() -> float:
 def _surcharge(fid: str, ctx: Any, values: dict[str, Any], phi: float) -> dict[str, Any]:
     """Road traffic, rail traffic and compaction plant behind a wall, by the pack's models."""
     from saengine.codes import context as code_context
+    from saengine.ground.earth_pressure import rankine_active
     from saengine.soil import wall_surcharge as ws
-    from saengine.soil.earth_pressure import rankine_active
 
     h = values.get("heightM", 4.0)
     gamma, gamma_from = _unit_weight(ctx, values, h)
@@ -362,7 +362,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         "soilEarth.compactionInducedPressure",
     }
     if fid in pressure_ids:
-        from saengine.soil.earth_pressure import rankine_active
+        from saengine.ground.earth_pressure import rankine_active
 
         phi = values.get("phiDeg", 30.0)
         if fid == "soilEarth.wallFriction":
@@ -639,8 +639,8 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
         raise FeatureInputError(
             "Add soil or groundwater chemistry results to the borehole samples first."
         )
-    from saengine.report.clauses import in_force
-    from saengine.soil import chemistry as chemistry_engine
+    from saengine.codes.report_clauses import in_force
+    from saengine.ground import chemistry as chemistry_engine
 
     with in_force(ctx.root):
         summary_data = chemistry_engine.site(report)

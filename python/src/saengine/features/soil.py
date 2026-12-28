@@ -418,7 +418,7 @@ def _handle(fid: str, ctx: Any, values: dict[str, Any]) -> dict[str, Any]:
             raise FeatureInputError(
                 "Set a site latitude and longitude before exporting a Google Earth KML."
             )
-        from saengine.gis.crs import Grid
+        from saengine.geo.crs import Grid
 
         grid = Grid(report.site)
         points = []

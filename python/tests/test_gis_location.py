@@ -9,8 +9,8 @@ import math
 import pytest
 from pyproj import CRS, Transformer
 
-from saengine.gis import towns
-from saengine.gis.crs import Grid, btm_to_wgs84, haversine_km, wgs84_to_btm
+from saengine.geo import towns
+from saengine.geo.crs import Grid, btm_to_wgs84, haversine_km, wgs84_to_btm
 from saengine.gis.site import building_outline, soil_location, suggestion
 from saengine.library import code_data
 from saengine.library.soil import Site, SoilReport
