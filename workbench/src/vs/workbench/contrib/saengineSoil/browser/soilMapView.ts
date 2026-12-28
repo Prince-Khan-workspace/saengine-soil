@@ -41,7 +41,7 @@ export interface ISoilMapHost {
 	/** On the plain grid: the borehole's project position [mm]. */
 	moveBoreholeOnGrid(index: number, x: number, y: number): void;
 	select(index: number | undefined): void;
-	applyCodeSite(suggestion: ICodeSiteSuggestion): void;
+	applyCodeSite(suggestion: ICodeSiteSuggestion): Promise<void>;
 	exportGis(format: 'geojson' | 'gpkg'): void;
 	importGis(): void;
 	openInQgis(): void;
@@ -187,7 +187,7 @@ export class SoilMapView extends Disposable {
 		append(this.banner, $(`span.soil-map-banner-icon${ThemeIcon.asCSSSelector(Codicon.lightbulb)}`));
 		append(this.banner, $('span.soil-map-banner-text', undefined, suggestion.text));
 		const apply = append(this.banner, $<HTMLButtonElement>('button.soil-map-banner-apply', { type: 'button' }, localize('soil.map.apply', "Apply to Project Settings")));
-		this.bannerDisposables.add(addDisposableListener(apply, EventType.CLICK, () => this.host.applyCodeSite(suggestion)));
+		this.bannerDisposables.add(addDisposableListener(apply, EventType.CLICK, () => void this.host.applyCodeSite(suggestion)));
 	}
 
 	// ───────────────────────────── side panel ─────────────────────────────

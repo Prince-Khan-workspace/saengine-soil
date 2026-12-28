@@ -39,6 +39,8 @@ def register_tab(
 
         run.__name__ = re.sub(r"\W+", "_", feature_id)
         run.__doc__ = item["help"]
+        # The tab's module, so index.json (feature id -> module) loads the one that registers it.
+        run.__module__ = handler.__module__
         feature(
             feature_id,
             item["title"],

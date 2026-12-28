@@ -3,7 +3,7 @@
  *  Licensed under the AGPL-3.0-only license. See LICENSE in the repository root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import '../../saengineLibrary/browser/media/modelEditors.css';
+import '../../saengineProject/browser/media/modelEditors.css';
 import './media/soilEditor.css';
 import { $, addDisposableListener, append, clearNode, Dimension, EventType, isHTMLInputElement } from '../../../../base/browser/dom.js';
 import { Button } from '../../../../base/browser/ui/button/button.js';
@@ -30,6 +30,7 @@ import { IQuickInputService } from '../../../../platform/quickinput/common/quick
 import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+import { mayChange, ownsPart, programOfPart, thisProgram } from '../../../../platform/saengine/common/program.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
@@ -38,6 +39,7 @@ import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
 import { DEFAULT_EDITOR_ASSOCIATION, IEditorOpenContext } from '../../../common/editor.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
+import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { DEVELOPER_MODE_SETTING } from '../../../services/saengineProject/common/developerMode.js';
 import { confirmDelete } from '../../../services/saengineProject/common/confirmDelete.js';
 import { DEFAULT_CODE_TABLES } from '../../../services/saengineProject/common/projectLibraries.generated.js';
@@ -52,6 +54,7 @@ import {
 	MAP_TILE_ATTRIBUTION_SETTING, MAP_TILE_URL_SETTING, SOIL_GIS_EXPORT_COMMAND, SOIL_GIS_IMPORT_COMMAND, SOIL_LOCATION_COMMAND, SOIL_OPEN_IN_QGIS_COMMAND, SOIL_QGIS_PROGRAM_COMMAND,
 	GEO_HAZARDS, GeoHazardReview, idWords, INVESTIGATION_CHOICES, INVESTIGATION_FIELDS, fieldPlaceholder, fieldUnitLabel,
 } from './soilDocument.js';
+import { saveEditAtOnce } from './saveEditAtOnce.js';
 import { SoilEditorInput } from './soilEditorInput.js';
 import { canCreate, DEFAULT_VIEW, editBoreholeEntry, ENTRY_STEPS, EntryStep, entryProblems, entryStepOf, firstStepWithError, goToStep, IEntryProblem, IEntryState, newBoreholeEntry, nextStep, shownProblems, SoilView } from './soilEntry.js';
 import { IGridState, newGridState, SoilGrid } from './soilGrid.js';
@@ -231,6 +234,7 @@ export class SoilEditor extends EditorPane {
 		@IUndoRedoService private readonly undoRedoService: IUndoRedoService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
+		@ITextFileService private readonly textFileService: ITextFileService,
 	) {
 		super(SoilEditor.ID, group, telemetryService, themeService, storageService);
 		this._register(this.configurationService.onDidChangeConfiguration(e => {
@@ -793,6 +797,44 @@ export class SoilEditor extends EditorPane {
 		this.labContainer?.scrollIntoView({ block: 'nearest' });
 	}
 
+	/**
+	 * Writes values into the project settings as one undoable edit, the file's formatting kept. In
+	 * a program that does not own the settings, only the values it may change, and saved at once:
+	 * it has no settings editor to save them in.
+	 */
+	private async changeSettings(model: ITextModel, values: readonly (readonly [readonly string[], unknown])[]): Promise<boolean> {
+		const own = ownsPart(thisProgram, 'settings');
+		if (!mayChange(thisProgram, 'settings', values.map(([path]) => path.join('.')))) {
+			this.notificationService.info(localize('soil.settingsElsewhere', "Open the project in {0} to change this in Project Settings.", programOfPart('settings')!.name));
+			return false;
+		}
+		const edit = () => this.editSettings(model, values);
+		if (own) {
+			edit();
+			return true;
+		}
+		const problem = await saveEditAtOnce(this.textFileService, model.uri, edit);
+		if (problem) {
+			this.notificationService.error(localize('soil.settingsNotSaved', "Project Settings were not changed. {0}", problem));
+		}
+		return !problem;
+	}
+
+	private editSettings(model: ITextModel, values: readonly (readonly [readonly string[], unknown])[]): void {
+		const options = model.getOptions();
+		const formatting = { tabSize: options.tabSize, insertSpaces: options.insertSpaces, eol: model.getEOL() };
+		model.pushStackElement();
+		for (const [path, value] of values) {
+			const edits = setProperty(model.getValue(), [...path], value, formatting);
+			model.pushEditOperations([], edits.map(edit => {
+				const start = model.getPositionAt(edit.offset);
+				const end = model.getPositionAt(edit.offset + edit.length);
+				return { range: new Range(start.lineNumber, start.column, end.lineNumber, end.column), text: edit.content };
+			}), () => null);
+		}
+		model.pushStackElement();
+	}
+
 	/** Edits or clears the allowable bearing pressure override in Project Settings. */
 	async editBearingOverride(): Promise<void> {
 		const model = this.settings.value?.object.textEditorModel;
@@ -827,16 +869,9 @@ export class SoilEditor extends EditorPane {
 		}
 		const trimmed = raw.trim();
 		const next = trimmed ? Number(trimmed) : undefined;
-		const options = model.getOptions();
-		const formatting = { tabSize: options.tabSize, insertSpaces: options.insertSpaces, eol: model.getEOL() };
-		const edits = setProperty(model.getValue(), ['foundation', 'allowableBearing'], next, formatting);
-		model.pushStackElement();
-		model.pushEditOperations([], edits.map(edit => {
-			const start = model.getPositionAt(edit.offset);
-			const end = model.getPositionAt(edit.offset + edit.length);
-			return { range: new Range(start.lineNumber, start.column, end.lineNumber, end.column), text: edit.content };
-		}), () => null);
-		model.pushStackElement();
+		if (!await this.changeSettings(model, [[['foundation', 'allowableBearing'], next]])) {
+			return;
+		}
 		this.notificationService.info(next !== undefined
 			? localize('soil.bearingOverrideSet', "Set allowable bearing override to {0} kPa in Project Settings.", next)
 			: localize('soil.bearingOverrideCleared', "Cleared allowable bearing override; footings now use the soil report boreholes."));
@@ -3002,7 +3037,7 @@ export class SoilEditor extends EditorPane {
 	 * location when the settings list it, else Custom with its Z and V; the overrides of a listed
 	 * location are removed, except the wind speed when a nearer other town gives it. One undoable edit of the settings file, its formatting kept.
 	 */
-	applyCodeSite(suggestion: ICodeSiteSuggestion): void {
+	async applyCodeSite(suggestion: ICodeSiteSuggestion): Promise<void> {
 		const model = this.settings.value?.object.textEditorModel;
 		if (!model || model.isDisposed()) {
 			this.notificationService.info(localize('soil.map.noSettings', "The project settings could not be opened."));
@@ -3012,20 +3047,13 @@ export class SoilEditor extends EditorPane {
 			// The wind of a nearer other town (as the banner shows it) stays as the location's override.
 			? [['location', suggestion.location], ['zoneCoefficient', undefined], ['windSpeed', suggestion.windSpeedOverride]]
 			: [['location', 'custom'], ['zoneCoefficient', suggestion.Z], ['windSpeed', suggestion.windSpeed]];
-		const options = model.getOptions();
-		const formatting = { tabSize: options.tabSize, insertSpaces: options.insertSpaces, eol: model.getEOL() };
-		model.pushStackElement();
-		for (const [key, value] of values) {
-			const edits = setProperty(model.getValue(), ['site', key], value, formatting);
-			model.pushEditOperations([], edits.map(edit => {
-				const start = model.getPositionAt(edit.offset);
-				const end = model.getPositionAt(edit.offset + edit.length);
-				return { range: new Range(start.lineNumber, start.column, end.lineNumber, end.column), text: edit.content };
-			}), () => null);
+		if (!await this.changeSettings(model, values.map(([key, value]) => [['site', key], value]))) {
+			return;
 		}
-		model.pushStackElement();
 		const name = suggestion.location ? DEFAULT_CODE_TABLES.locations[suggestion.location]?.name ?? suggestion.location : localize('soil.map.custom', "Custom");
-		this.notificationService.info(localize('soil.map.applied', "The project settings now use {0} for the seismic zone and the basic wind speed. Save the settings to keep it.", name));
+		this.notificationService.info(ownsPart(thisProgram, 'settings')
+			? localize('soil.map.applied', "The project settings now use {0} for the seismic zone and the basic wind speed. Save the settings to keep it.", name)
+			: localize('soil.map.appliedSaved', "The project settings now use {0} for the seismic zone and the basic wind speed.", name));
 	}
 
 	private exportsFolder(): URI | undefined {

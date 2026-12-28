@@ -81,7 +81,7 @@ function openSoilEditorAction(label: string): readonly IDataPanelAction[] {
 		id: 'openSoilEditor',
 		label,
 		icon: Codicon.goToFile,
-		run: ctx => void ctx.commandService.executeCommand('saengine.project.showSoil'),
+		run: ctx => void ctx.commandService.executeCommand('saengine.project.openPart1'),
 	}];
 }
 
@@ -1113,17 +1113,57 @@ registerSoilPanel({
 	title: localize('u6d.soil.terrain.title', "Site Terrain Cut & Fill Volumes"),
 	part: 'soil',
 	icon: Codicon.compass,
-	help: localize('u6d.soil.terrain.help', "Recomputes TIN topography cut and fill earthwork volumes from imported site survey points at the target formation platform level."),
+	help: localize('u6d.soil.terrain.help', "Imports a site survey as the ground surface, and computes the cut and fill earthwork volumes at the target formation platform level. Without a survey file it computes the imported one again."),
 	fields: [
-		{ key: 'platform', label: localize('u6d.soil.terrain.platform', "Formation Platform Level [m] (blank = default)"), type: 'text', defaultValue: '' },
+		{
+			key: 'survey', label: localize('u6d.soil.terrain.survey', "Survey to Import (GeoTIFF, XYZ, DXF; blank = keep the imported one)"), type: 'file', defaultValue: '',
+			filters: [{ name: localize('u6d.soil.terrain.surveyFiles', "Survey"), extensions: ['tif', 'tiff', 'xyz', 'txt', 'csv', 'dxf'] }],
+		},
+		{ key: 'units', label: localize('u6d.soil.terrain.units', "Survey Units"), type: 'select', defaultValue: 'm', options: ['m', 'mm', 'ft'].map(u => ({ value: u, label: u })) },
+		{ key: 'crs', label: localize('u6d.soil.terrain.crs', "Survey Coordinates (blank = project grid, or EPSG:code)"), type: 'text', defaultValue: '', placeholder: 'EPSG:32646' },
+		{ key: 'datum', label: localize('u6d.soil.terrain.datum', "Survey Level of Project z = 0, in Survey Units (blank = from the ground inside the platform)"), type: 'text', defaultValue: '' },
+		{ key: 'platform', label: localize('u6d.soil.terrain.platform', "Formation Platform Level [m] (blank = as saved, or the ground level)"), type: 'text', defaultValue: '' },
+		{
+			key: 'outline', label: localize('u6d.soil.terrain.outline', "Platform Outline"), type: 'select', defaultValue: '',
+			options: [
+				{ value: '', label: localize('u6d.soil.terrain.outlineSaved', "As saved") },
+				{ value: 'building', label: localize('u6d.soil.terrain.outlineBuilding', "Building") },
+				{ value: 'plot', label: localize('u6d.soil.terrain.outlinePlot', "Plot") },
+			],
+		},
+		{ key: 'margin', label: localize('u6d.soil.terrain.margin', "Platform Margin All Round [mm] (blank = as saved)"), type: 'text', defaultValue: '' },
 	],
 	run: async (ctx, values) => {
 		const platText = String(values.platform || '').trim();
 		const platNum = platText ? Number(platText) : undefined;
-		const raw = asBag(await ctx.engineRequest('office/terrainRecompute', {
-			projectRoot: ctx.project!.root.fsPath,
-			...(platNum !== undefined && Number.isFinite(platNum) ? { platform: { level: platNum * 1000 } } : {}),
-		}));
+		const marginText = String(values.margin || '').trim();
+		const margin = marginText ? Number(marginText) : undefined;
+		if (margin !== undefined && !(margin >= 0 && Number.isFinite(margin))) {
+			return { tables: [], problems: [localize('u6d.soil.terrain.badMargin', "The platform margin must be a number, zero or more.")] };
+		}
+		const entered = {
+			...(platNum !== undefined && Number.isFinite(platNum) ? { level: platNum * 1000 } : {}),
+			...(values.outline ? { outline: String(values.outline) } : {}),
+			...(margin !== undefined ? { margin } : {}),
+		};
+		// The engine replaces the whole platform: what was not entered stays as it is saved.
+		const platform = Object.keys(entered).length
+			? { platform: { ...asBag(asBag(await ctx.engineRequest('office/terrainMesh', { projectRoot: ctx.project!.root.fsPath })).platform), ...entered } }
+			: {};
+		const survey = String(values.survey || '').trim();
+		const datumText = String(values.datum || '').trim();
+		const datum = datumText ? Number(datumText) : undefined;
+		if (survey && datum !== undefined && !Number.isFinite(datum)) {
+			return { tables: [], problems: [localize('u6d.soil.terrain.badDatum', "The survey level of project z = 0 must be a number.")] };
+		}
+		const raw = asBag(survey
+			? await ctx.engineRequest('office/terrainImport', {
+				projectRoot: ctx.project!.root.fsPath, path: survey, units: String(values.units || 'm'),
+				...(String(values.crs || '').trim() ? { crs: String(values.crs).trim() } : {}),
+				...(datum !== undefined ? { datum } : {}),
+				...platform,
+			})
+			: await ctx.engineRequest('office/terrainRecompute', { projectRoot: ctx.project!.root.fsPath, ...platform }));
 		const terrain = asBag(raw.terrain);
 		const cut = terrain.cutVolume ?? terrain.cut;
 		const fill = terrain.fillVolume ?? terrain.fill;
@@ -1146,8 +1186,10 @@ registerSoilPanel({
 					{ key: 'value', title: localize('u6d.soil.terrain.colVal', "Value") },
 				],
 				rows,
-				emptyMessage: localize('u6d.soil.terrain.empty', "No terrain survey points imported yet (import survey in Office Tools > Site)."),
+				emptyMessage: localize('u6d.soil.terrain.empty', "No terrain survey points imported yet: choose a survey file above."),
 			}],
+			// Imported: the next run computes it again instead of reading the file once more.
+			...(survey && raw.terrain ? { updatedValues: { survey: '' } } : {}),
 			notes: asStrings(raw.notes),
 			problems: asStrings(raw.problems),
 		};

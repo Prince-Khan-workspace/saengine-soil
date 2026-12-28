@@ -32,7 +32,8 @@ export const SOIL_LOCATION_COMMAND = 'saengine.soil.location';
 export const SOIL_GIS_EXPORT_COMMAND = 'saengine.soil.gisExport';
 export const SOIL_GIS_IMPORT_COMMAND = 'saengine.soil.gisImport';
 export const SOIL_QGIS_PROGRAM_COMMAND = 'saengine.soil.qgisProgram';
-export const SOIL_OPEN_IN_QGIS_COMMAND = 'saengine.soil.openInQgis';
+/** Starts QGIS on a file: `{path}`. The ribbon's `saengine.soil.openInQgis` exports the map first. */
+export const SOIL_OPEN_IN_QGIS_COMMAND = 'saengine.soil.startQgis';
 /** The plot and its buildable envelope in project mm, and the floor plan's members outside them. */
 export const SOIL_PLOT_CHECK_COMMAND = 'saengine.soil.plotCheck';
 
