@@ -2,9 +2,7 @@
 
 The engineer enters or imports the boreholes of a site investigation here, with their strata, SPT records, samples and laboratory tests, and places them on a site map. The program works out layer parameters, site class, bearing pressure, settlement and liquefaction screening from them. Other programs use these values, for example for the seismic site class and the foundation design.
 
-> **Status: template, no code here yet.** The working app is still the single program in
-> [saengine](https://github.com/Prince-Khan-workspace/saengine) (alpha). It is being split into separate programs, and this repository is
-> where this one will live. It moves in stage 3 (pilot) of the [plan](https://github.com/Prince-Khan-workspace/saengine/blob/f75a99410f8332e6855b68352e86024010f46715/docs/app-split-plan.md).
+> **Status: first export, 0.1.0.** This repository holds the code of SAEngine Soil: its Python modules, its screens, its tests and its program definition; the history of its files comes from [saengine](https://github.com/Prince-Khan-workspace/saengine), at commit `733c772b9aa6`. Exported files are edited there and arrive here with the next export; this repository's own files are described in [AGENTS.md](AGENTS.md).
 
 ## Tabs
 
