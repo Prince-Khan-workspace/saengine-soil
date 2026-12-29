@@ -1,0 +1,95 @@
+{
+	"id": "soil",
+	"name": "SAEngine Soil",
+	"version": "0.1.0",
+	"product": {
+		"nameShort": "SAEngine Soil",
+		"nameLong": "SAEngine Soil",
+		"applicationName": "saengine-soil",
+		"dataFolderName": ".saengine-soil",
+		"sharedDataFolderName": ".saengine-soil-shared",
+		"serverApplicationName": "saengine-soil-server",
+		"serverDataFolderName": ".saengine-soil-server",
+		"tunnelApplicationName": "saengine-soil-tunnel",
+		"urlProtocol": "saengine-soil",
+		"win32MutexName": "saengine-soil",
+		"win32DirName": "SAEngine Soil",
+		"win32NameVersion": "SAEngine Soil",
+		"win32RegValueName": "SAEngineSoil",
+		"win32AppUserModelId": "SAEngine.Soil",
+		"win32ShellNameShort": "SAEngine Soil",
+		"win32TunnelServiceMutex": "saengine-soil-tunnelservice",
+		"win32TunnelMutex": "saengine-soil-tunnel",
+		"win32x64AppId": "{{B50FCFA0-4072-4B3F-8E30-CF152FED5361}",
+		"win32arm64AppId": "{{7BFB9BDF-38B1-48A0-886E-A90BDA3C2A6D}",
+		"win32x64UserAppId": "{{55FA7B58-BF00-492E-AD22-919C4A10F903}",
+		"win32arm64UserAppId": "{{254D2412-1A0F-4861-B3EF-CCD677E9008A}",
+		"darwinBundleIdentifier": "org.saengine.soil",
+		"linuxDesktopName": "org.saengine.SAEngineSoil",
+		"linuxIconName": "saengine-soil",
+		"licenseUrl": "https://github.com/Prince-Khan-workspace/saengine-soil/blob/main/LICENSE",
+		"serverLicenseUrl": "https://github.com/Prince-Khan-workspace/saengine-soil/blob/main/LICENSE",
+		"reportIssueUrl": "https://github.com/Prince-Khan-workspace/saengine-soil/issues/new",
+		"saengineProgram": {
+			"id": "soil",
+			"name": "SAEngine Soil",
+			"parts": ["soil"],
+			"homePart": "soil",
+			"mayEdit": {
+				"settings": [
+					"site.location",
+					"site.zoneCoefficient",
+					"site.windSpeed",
+					"foundation.allowableBearing",
+					"codePack"
+				]
+			}
+		},
+		"saengineUpdate": {
+			"releasesUrl": "https://api.github.com/repos/Prince-Khan-workspace/saengine-soil/releases?per_page=20",
+			"setupName": "SAEngine-Soil"
+		},
+		"saengineSetup": {
+			"homeUrl": "https://github.com/Prince-Khan-workspace/saengine-soil",
+			"fileTypes": false
+		}
+	},
+	"python": {
+		"project": "pyproject.toml",
+		"modules": [
+			"saengine.rpc.server",
+			"saengine.rpc.shared",
+			"saengine.rpc.programs.soil",
+			"saengine.store.service",
+			"saengine.soil.site_response",
+			"saengine.gis.terrain",
+			"saengine.structural.spectral_matching",
+			"opensees_studio.core",
+			"pydantic",
+			"pygls",
+			"numpy",
+			"scipy.spatial",
+			"scipy.signal",
+			"shapely",
+			"pyproj",
+			"openpyxl",
+			"ezdxf",
+			"PIL",
+			"dulwich"
+		]
+	},
+	"viewers": [],
+	"extensions": [
+		"configuration-editing",
+		"json",
+		"json-language-features",
+		"markdown-basics",
+		"markdown-language-features",
+		"media-preview",
+		"saengine-language-pack-bn",
+		"search-result",
+		"theme-defaults",
+		"theme-saengine",
+		"theme-seti"
+	]
+}
