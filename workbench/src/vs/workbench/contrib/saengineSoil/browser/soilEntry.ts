@@ -4,8 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { checkSoilReport, formatNumber, IBorehole, ISoilProblem, ISoilReport } from './soilDocument.js';
+import { checkSoilReport, IBorehole, ISoilProblem, ISoilReport } from './soilDocument.js';
 import { sptBlows } from './soilSheet.js';
+import { formatNumber } from '../../saengineProject/browser/fieldSpec.js';
 
 /*
  * The borehole entry screen's model, free of the DOM so it can be tested. A borehole is entered

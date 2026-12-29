@@ -37,6 +37,11 @@ from pathlib import Path
 from typing import Any
 
 from saengine.jsonable import finite
+from saengine.rpc.common import (
+    register_plot_check,
+    register_soil_sources,
+    soil_sources,
+)
 
 
 def _first_line(error: BaseException) -> str:
@@ -137,85 +142,6 @@ def soil_settlement(
     return footing_settlement(soil_text, borehole, b_mm, l_mm, df_mm, q_kpa)
 
 
-def soil_sources(soil_text: str | None, settings_text: str | None = None) -> dict[str, Any]:
-    """Where the site class and the allowable bearing pressure come from, for Project Settings.
-
-    Returns ``{"site", "soil", "bearing"}``: ``site`` the info of ``resolve_site_class`` (the
-    class the analysis uses and its source), ``soil`` the soil report's own class
-    (``soil_site_class``), ``bearing`` ``{"source": "override" | "soilReport" | "none",
-    "override", "boreholes", "note"}``.
-    """
-    from pydantic import ValidationError
-
-    from saengine.library.settings import (
-        ProjectSettings,
-        default_project_settings,
-        resolve_site_class,
-        soil_site_class,
-    )
-
-    try:
-        settings = (
-            ProjectSettings.model_validate_json(settings_text)
-            if settings_text
-            else default_project_settings()
-        )
-    except ValidationError:
-        settings = default_project_settings()
-    _, site = resolve_site_class(settings, soil_text)
-    soil = site["soil"] if site["soil"] is not None else soil_site_class(soil_text, settings)
-    boreholes = soil.get("boreholes", 0)
-    override = settings.foundation.allowableBearing
-    if override:
-        source = "override"
-        note = f"qa = {override:g} kPa, the override, for every footing."
-    elif boreholes:
-        source = "soilReport"
-        note = (
-            "qa per footing from 1 Soil Report: the lowest of the boreholes within 10 m (else "
-            "the nearest), at the footing's founding level, B and L."
-        )
-    else:
-        source = "none"
-        note = "No qa: the footings are designed without the bearing check."
-    return {
-        "site": site,
-        "soil": soil,
-        "bearing": {
-            "source": source,
-            "override": override,
-            "boreholes": boreholes,
-            "note": note,
-            "levels": _ground_levels(soil_text, settings.foundation.groundLevel)
-            if source == "soilReport"
-            else None,
-        },
-    }
-
-
-def _ground_levels(soil_text: str | None, finished: float) -> str | None:
-    """A note when Project Settings → Foundation's ground level differs (by more than 100 mm)
-    from the ground of a borehole: qa is net of the overburden below the borehole's ground."""
-    from saengine.ground.report import parse
-
-    report = parse(soil_text or "")
-    if isinstance(report, list):
-        return None
-    differ = [
-        f"{bh.id} {report.ground_level(bh) / 1e3:+.2f} m"
-        for bh in report.boreholes
-        if abs(report.ground_level(bh) - finished) > 100
-    ]
-    if not differ:
-        return None
-    return (
-        f"The finished ground ({finished / 1e3:+.2f} m) differs from the ground of "
-        + ", ".join(differ)
-        + ": qa is net of the overburden below each borehole's ground, so fill above it is "
-        "taken as a load and a cut is flagged in the footing's notes."
-    )
-
-
 def soil_location(
     soil_text: str | None, bim_text: str | None = None, settings_text: str | None = None
 ) -> dict[str, Any]:
@@ -223,20 +149,6 @@ def soil_location(
     from saengine.gis.site import soil_location as locate
 
     return locate(soil_text, bim_text, settings_text)
-
-
-def plot_check(
-    soil_text: str | None, floor_plan_text: str | None, objects_text: str | None = None
-) -> dict[str, Any]:
-    """The plot and its buildable envelope in project mm, and the floor plan's members outside
-    them (``saengine.geo.plot.encroachments``): ``{plot, envelope, warnings, problems}``."""
-    from saengine.geo.plot import encroachments
-    from saengine.ground.report import parse
-
-    report = parse(soil_text or "")
-    if isinstance(report, list):
-        return {"plot": None, "envelope": None, "warnings": [], "problems": report}
-    return encroachments(report.site, floor_plan_text, objects_text)
 
 
 def gis_export(project_root: str, format: str, out_path: str) -> dict[str, Any]:
@@ -680,6 +592,9 @@ def register(server: Any) -> None:
         args = _plain(params)
         return soil_report(args["soilText"], args.get("settingsText"))
 
+    register_soil_sources(server)
+    register_plot_check(server)
+
     @server.feature("soil/report")
     async def _soil_report(params: Any) -> dict[str, Any]:
         _import_soil()
@@ -745,22 +660,11 @@ def register(server: Any) -> None:
             args["soilText"], args["borehole"], args["b"], args["l"], args["df"], args["q"]
         )
 
-    @server.feature("soil/sources")
-    def _soil_sources(params: Any) -> dict[str, Any]:
-        args = _plain(params)
-        return soil_sources(args.get("soilText"), args.get("settingsText"))
-
     @server.feature("soil/location")
     @_in_worker
     def _soil_location(params: Any) -> dict[str, Any]:
         args = _plain(params)
         return soil_location(args.get("soilText"), args.get("bimText"), args.get("settingsText"))
-
-    @server.feature("soil/plotCheck")
-    @_in_worker
-    def _soil_plot_check(params: Any) -> dict[str, Any]:
-        args = _plain(params)
-        return plot_check(args.get("soilText"), args.get("floorPlanText"), args.get("objectsText"))
 
     @server.feature("soil/gisExport")
     @_in_worker

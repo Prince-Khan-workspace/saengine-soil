@@ -6,10 +6,11 @@
 import assert from 'assert';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { BOREHOLE_FIELDS, IBorehole, ISoilLayer, ISoilReport, newBorehole, newSoilReport, parseField } from '../../browser/soilDocument.js';
+import { BOREHOLE_FIELDS, IBorehole, ISoilLayer, ISoilReport, newBorehole, newSoilReport } from '../../browser/soilDocument.js';
 import { canCreate, DEFAULT_VIEW, editBoreholeEntry, ENTRY_STEPS, entryProblems, entryStepOf, firstStepWithError, goToStep, newBoreholeEntry, nextStep, shownProblems } from '../../browser/soilEntry.js';
 import { appendSoilPatterns, depthScale, renderBoreholeLog } from '../../browser/soilLog.js';
 import { StrataSheet } from '../../browser/soilSheet.js';
+import { parseField } from '../../../saengineProject/browser/fieldSpec.js';
 
 /** A synthetic deep borehole: layers of 5 m down to `depth` m, an SPT every 1.5 m. */
 function deepBorehole(id: string, depth: number): IBorehole {

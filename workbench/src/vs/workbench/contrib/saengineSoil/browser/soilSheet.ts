@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { fieldUnitLabel, formatField, formatNumber, IBorehole, IFieldSpec, ISoilLayer, ISoilProblem, ISoilSample, ISptRecord, LAYER_FIELDS, parseField, SOIL_TYPES, soilTypeLabel } from './soilDocument.js';
+import { IBorehole, ISoilLayer, ISoilProblem, ISoilSample, ISptRecord, LAYER_FIELDS, soilTypeLabel } from './soilDocument.js';
+import { fieldUnitLabel, formatField, formatNumber, IFieldSpec, parseField, SOIL_TYPES } from '../../saengineProject/browser/fieldSpec.js';
 
 /*
  * The log sheet of a borehole as a spreadsheet: the model behind the grid (soilGrid.ts), free of

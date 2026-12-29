@@ -5,7 +5,8 @@
 
 import { localize } from '../../../../nls.js';
 import { defaultCodeName } from '../../../services/saengineProject/common/activeCodePack.js';
-import { activeDisplayUnits, convertText, displayUnit, IDisplayUnits, inputText, isConverted, kindOfUnit, parseQuantity, toDisplay } from '../../../services/saengineProject/common/displayUnits.js';
+import { formatNumber, IFieldSpec, SoilType } from '../../saengineProject/browser/fieldSpec.js';
+import { BoreholePosition } from '../../saengineProject/common/siteCommands.js';
 
 /*
  * The soil report of a project (`01 Soil Report/soil-report.json`, `saengine.soilReport/1`):
@@ -28,15 +29,11 @@ export const SOIL_EXPORT_COMMAND = 'saengine.soil.export';
  * Desktop commands of the backend for the site map (`saengine.gis`); absent without one, and the
  * map then shows the project coordinates only. Requests and results are below.
  */
-export const SOIL_LOCATION_COMMAND = 'saengine.soil.location';
 export const SOIL_GIS_EXPORT_COMMAND = 'saengine.soil.gisExport';
 export const SOIL_GIS_IMPORT_COMMAND = 'saengine.soil.gisImport';
 export const SOIL_QGIS_PROGRAM_COMMAND = 'saengine.soil.qgisProgram';
 /** Starts QGIS on a file: `{path}`. The ribbon's `saengine.soil.openInQgis` exports the map first. */
 export const SOIL_OPEN_IN_QGIS_COMMAND = 'saengine.soil.startQgis';
-/** The plot and its buildable envelope in project mm, and the floor plan's members outside them. */
-export const SOIL_PLOT_CHECK_COMMAND = 'saengine.soil.plotCheck';
-
 /** The tile URL template of the site map (a setting the desktop registers). */
 export const MAP_TILE_URL_SETTING = 'saengine.map.tileUrl';
 
@@ -50,10 +47,6 @@ export const QGIS_PROGRAM_SETTING = 'saengine.qgis.program';
 export const SOIL_IMPORT_FILE_COMMAND = 'saengine.soil.importFile';
 export const SOIL_SAVE_TEMPLATE_COMMAND = 'saengine.soil.saveTemplate';
 export const SOIL_ADD_BOREHOLE_COMMAND = 'saengine.soil.addBorehole';
-
-export type SoilType = 'clay' | 'silt' | 'sand' | 'gravel' | 'organic' | 'fill' | 'rock';
-
-export const SOIL_TYPES: readonly SoilType[] = ['clay', 'silt', 'sand', 'gravel', 'organic', 'fill', 'rock'];
 
 export function soilTypeLabel(type: SoilType | string | undefined): string {
 	switch (type) {
@@ -298,67 +291,6 @@ export type PlanningNumberKey = 'roadWidth' | 'height' | 'storeys' | 'groundCove
 
 /** The use a new planning check starts with: residential (A1-A4). */
 export const PLANNING_DEFAULT_USE = 'A1-A4';
-
-/** A planning check (`saengine.geo.planning.check`). */
-export interface IPlanningCheck {
-	readonly authority?: string;
-	readonly source?: string;
-	readonly use?: string;
-	readonly useName?: string;
-	readonly uses?: readonly { readonly id: string; readonly name: string }[];
-	/** The rules applied: the authority's, or the building code's only. */
-	readonly rules?: 'authority' | 'code';
-	/** The building code whose own site rules apply (the code pack's name for them). */
-	readonly codeName?: string | null;
-	/** The overhead line classes of the code pack. */
-	readonly lineClasses?: readonly { readonly id: string; readonly label: string }[];
-	/** The construction type of the project settings. */
-	readonly constructionType?: string | null;
-	/** The building code's height limit by road width and construction type. */
-	readonly heightLimit?: { readonly storeys: number; readonly height: number; readonly basis: number; readonly column: string; readonly rule: string } | null;
-	/** The row of the building code's open space table (rules: code). */
-	readonly setbacksRow?: string | null;
-	/** [m²] */
-	readonly plotArea?: number;
-	readonly katha?: number;
-	/** The plot-size row of the tables. */
-	readonly band?: string;
-	/** [m] */
-	readonly road?: number | null;
-	readonly height?: number | null;
-	readonly storeys?: number | null;
-	readonly permitted?: {
-		readonly allowed: boolean;
-		/** null: not restricted. */
-		readonly far: number | null;
-		readonly farText?: string;
-		readonly mgc: number;
-		readonly rule: string;
-		readonly row: string | null;
-	};
-	readonly setbacks?: {
-		readonly required: { readonly front: number; readonly rear: number; readonly side: number };
-		readonly provided: { readonly front: number; readonly rear: number; readonly side: number };
-		readonly rule: string;
-	};
-	readonly areas?: {
-		readonly groundCoverage: number | null;
-		readonly grossFloorArea: number | null;
-		readonly excluded: number;
-		readonly parking?: number;
-		readonly unpaved?: number | null;
-		readonly farArea: number | null;
-		readonly openSpace: number | null;
-		readonly storeys: readonly { readonly name: string; readonly area: number; readonly elevation: number; readonly height: number | null }[];
-	};
-	/** [m²]; floorArea null: not restricted. */
-	readonly limits?: { readonly mgcArea: number; readonly floorArea: number | null; readonly openSpace: number };
-	/** advisory: a building code rule the authority's rules replace; it never fails the plot. */
-	readonly checks?: readonly { readonly label: string; readonly provided: number; readonly limit: number | null; readonly sense: string; readonly unit: string; readonly ok: boolean; readonly rule: string; readonly advisory?: boolean }[];
-	readonly ok?: boolean;
-	readonly notes?: readonly string[];
-	readonly problems?: readonly string[];
-}
 
 /** How a borehole is placed: its `position`, else inferred as the backend does. */
 export function boreholePosition(borehole: IBorehole): BoreholePosition {
@@ -673,162 +605,6 @@ export interface ISoilExportResult {
  * The site map's backend (`saengine.gis.site`): `soil_location()`, `gis_export()`, `gis_import()`
  * and `qgis_program()` answer in these shapes (null where a value is unknown).
  */
-
-/** `saengine.soil.location`: where the site, the boreholes and the building are on the earth. */
-export interface ISoilLocationRequest {
-	readonly soilText: string;
-	/** `06 BIM/bim.json`, for the building's outline. */
-	readonly bimText?: string;
-	/** `02 Project Settings/project-settings.json`, for the BNBC location in use. */
-	readonly settingsText?: string;
-}
-
-export interface ILatLon {
-	readonly lat: number;
-	readonly lon: number;
-}
-
-/** Bangladesh Transverse Mercator (EPSG:9678) [m]. */
-export interface IBtm {
-	readonly easting: number;
-	readonly northing: number;
-}
-
-/** How a borehole's position is given (`Borehole.position`); inferred from its fields when absent. */
-export type BoreholePosition = 'project' | 'wgs84' | 'btm';
-
-/** The BNBC values of the nearest listed towns (BNBC 2020 Table 6.2.15 Z, Table 6.2.8 V). */
-export interface ISoilLocationSuggestion {
-	readonly town: string;
-	readonly distanceKm: number;
-	readonly zone?: number | null;
-	readonly Z?: number | null;
-	readonly windSpeed?: number | null;
-	/** The town the wind speed is from, when another town lists it nearer. */
-	readonly windTown?: string | null;
-	readonly windDistanceKm?: number | null;
-	/** The town's id in the project settings' locations, when it is one of them. */
-	readonly settingsLocation?: string | null;
-	readonly source?: string;
-	readonly note?: string;
-	/** What the project settings use now. */
-	readonly current?: { readonly location?: string; readonly zone?: number | null; readonly Z?: number | null; readonly windSpeed?: number | null } | null;
-	/** Whether the settings' values differ from the suggestion. */
-	readonly differs?: boolean;
-}
-
-export interface ISoilLocationResult {
-	readonly site?: (ILatLon & {
-		readonly x?: number;
-		readonly y?: number;
-		readonly rotation?: number;
-		readonly address?: string | null;
-		/** Whether the project grid is placed (the site has its own lat/lon). */
-		readonly georeferenced?: boolean;
-		readonly btm?: IBtm | null;
-	}) | null;
-	/** Every borehole with both positions where known. */
-	readonly boreholes?: readonly {
-		readonly id: string;
-		readonly position?: BoreholePosition;
-		readonly x?: number | null;
-		readonly y?: number | null;
-		readonly lat?: number | null;
-		readonly lon?: number | null;
-		readonly btm?: IBtm | null;
-	}[];
-	/** The building's outline as a closed ring of [lon, lat]. */
-	readonly outline?: readonly (readonly number[])[] | null;
-	/** The same in project coordinates [mm], an open ring of [x, y]. */
-	readonly outlineProject?: readonly (readonly number[])[] | null;
-	readonly outlineSource?: string;
-	/** The plot as `saengine.geo.plot.describe` measures it; null without one. */
-	readonly plot?: ISitePlot | null;
-	/** The plot's planning compliance; null until the plot has a planning entry. */
-	readonly planning?: IPlanningCheck | null;
-	readonly suggestion?: ISoilLocationSuggestion | null;
-	readonly problems?: readonly string[];
-}
-
-/** One side of the plot: corner `index` to the next. */
-export interface IPlotSide {
-	readonly index: number;
-	/** [mm] */
-	readonly length: number;
-	/** Of the side, from its corner to the next, clockwise from true north [°]. */
-	readonly bearing: number;
-	/** The direction the side faces (outwards) [°], and as a compass point ("SW"). */
-	readonly faces: number;
-	readonly facing: string;
-	readonly kind: 'front' | 'rear' | 'side' | null;
-	/** [mm] */
-	readonly setback: number;
-}
-
-/** The grid frame of the plot: turned along the road side, its origin at the envelope's lower-left corner. */
-export interface IPlotFit {
-	/** How far the grid turns clockwise [°], and the grid bearing it then has. */
-	readonly turn: number;
-	readonly rotation: number;
-	/** The largest rectangle in the envelope, in that frame [mm]. */
-	readonly width: number;
-	readonly depth: number;
-	/** The plot and the envelope in that frame [mm]. */
-	readonly plot: readonly (readonly number[])[];
-	readonly envelope: readonly (readonly number[])[];
-}
-
-export interface ISitePlot {
-	/** `wgs84`: the site boundary is the plot; `project`: its corners in the project grid. */
-	readonly given?: 'wgs84' | 'project';
-	/** Corners in project mm (open ring); null when the site has no position for a lat/lon boundary. */
-	readonly ring?: readonly (readonly number[])[] | null;
-	/** Closed [lon, lat] ring; null without a site point. */
-	readonly lonlat?: readonly (readonly number[])[] | null;
-	/** [m²], and in katha (720 sq ft) and decimal (435.6 sq ft). */
-	readonly area?: number;
-	readonly katha?: number;
-	readonly decimal?: number;
-	/** [mm] */
-	readonly perimeter?: number;
-	readonly sides?: readonly IPlotSide[];
-	readonly road?: number | null;
-	/** The buildable envelope in project mm (open ring), and as a closed [lon, lat] ring. */
-	readonly envelope?: readonly (readonly number[])[] | null;
-	readonly envelopeLonlat?: readonly (readonly number[])[] | null;
-	/** [m²] */
-	readonly envelopeArea?: number | null;
-	readonly fit?: IPlotFit | null;
-	readonly problems?: readonly string[];
-}
-
-/** `saengine.soil.plotCheck`: the floor plan against the soil report's plot. */
-export interface IPlotCheckRequest {
-	readonly soilText: string;
-	readonly floorPlanText: string;
-	readonly objectsText?: string;
-}
-
-export interface IPlotWarning {
-	/** The story whose plan shows the member. */
-	readonly story: string;
-	readonly group: 'column' | 'wall' | 'beam' | 'slab';
-	readonly id: string;
-	/** `outside`: outside the plot; `setback`: inside the setback of `side`. */
-	readonly kind: 'outside' | 'setback';
-	/** How far [mm]. */
-	readonly amount: number;
-	readonly side: 'front' | 'rear' | 'side' | null;
-	readonly message: string;
-}
-
-export interface IPlotCheckResult {
-	/** The plot and the envelope in project mm (open rings), null without them. */
-	readonly plot?: readonly (readonly number[])[] | null;
-	readonly envelope?: readonly (readonly number[])[] | null;
-	readonly warnings?: readonly IPlotWarning[];
-	readonly problems?: readonly string[];
-}
 
 export type GisFormat = 'geojson' | 'gpkg';
 
@@ -1669,26 +1445,6 @@ export function boreholeGround(report: ISoilReport, borehole: IBorehole): number
 
 // ───────────────────────────── fields: units and validation ─────────────────────────────
 
-export type FieldKind = 'depth' | 'length' | 'number' | 'integer' | 'text' | 'soilType';
-
-/** A column of a data table or a row of the properties panel. */
-export interface IFieldSpec {
-	readonly key: string;
-	readonly label: string;
-	/** Unit shown to the engineer (depths in m though the file holds mm). */
-	readonly unit?: string;
-	readonly kind: FieldKind;
-	readonly min?: number;
-	readonly max?: number;
-	/** Whether the value must be given. */
-	readonly required?: boolean;
-	readonly title?: string;
-	/** Column width in the table [px]. */
-	readonly width?: number;
-	/** Decimals shown (4 when not given; depths and lengths in m: 3). */
-	readonly decimals?: number;
-}
-
 const M = localize('soil.unit.m', "m");
 const KPA = localize('soil.unit.kpa', "kPa");
 const KNM3 = localize('soil.unit.knm3', "kN/m³");
@@ -1784,115 +1540,6 @@ export const DESIGN_FIELDS: readonly IFieldSpec[] = [
 	{ key: 'magnitude', label: localize('soil.f.magnitude', "Earthquake magnitude"), unit: 'Mw', kind: 'number', min: 5, max: 9.5, title: localize('soil.f.magnitudeTitle', "Moment magnitude of the design earthquake for the liquefaction screening") },
 	{ key: 'pga', label: localize('soil.f.pga', "PGA"), unit: 'g', kind: 'number', min: 0, max: 2, title: localize('soil.f.pgaTitle', "Peak ground acceleration; empty takes it from the project settings' seismic zone and site class") },
 ];
-
-/**
- * C13b: the SI unit a field's value is shown in when SAEngine converts it in US customary units: m
- * for depths and lengths (the file holds mm), else the field's own unit ("kPa", "kN/m³", "mm");
- * undefined in SI and for the units it does not convert (%, °, g).
- */
-export function convertedUnit(spec: IFieldSpec, units: IDisplayUnits = activeDisplayUnits()): string | undefined {
-	const si = spec.kind === 'depth' || spec.kind === 'length' ? 'm' : spec.unit && kindOfUnit(spec.unit) ? spec.unit : undefined;
-	return si && isConverted(si, units) ? si : undefined;
-}
-
-/** The unit a field shows (C13b: in the display units): "ft" for a depth in US units, its own unit otherwise. */
-export function fieldUnitLabel(spec: IFieldSpec): string | undefined {
-	const si = convertedUnit(spec);
-	// a unit SAEngine knows shows its own text in SI ("Δ°C", a change, shows "°C")
-	return si ? displayUnit(si) : spec.unit && kindOfUnit(spec.unit) ? displayUnit(spec.unit) : spec.unit;
-}
-
-/**
- * C13b: a field's greyed placeholder in the display units: a leading number in the field's unit
- * (a depth's in m) when the field converts, the quantities of its words by convertText; as it is in SI.
- */
-export function fieldPlaceholder(spec: IFieldSpec, text: string): string {
-	const converted = convertedUnit(spec);
-	const lead = converted ? /^(-?\d+(?:\.\d+)?)(?![\d.]*\s*(?:mm|m|kN|MPa|kPa)\b)/.exec(text) : null;
-	return lead ? inputText(Number(lead[1]), converted!) + convertText(text.slice(lead[0].length)) : convertText(text);
-}
-
-/** The value an input shows for a stored value (depths and lengths in m; C13b: in the display units). */
-export function formatField(spec: IFieldSpec, value: unknown): string {
-	if (value === undefined || value === null || value === '') {
-		return '';
-	}
-	const converted = convertedUnit(spec);
-	if (converted && typeof value === 'number') {
-		const si = spec.kind === 'depth' || spec.kind === 'length' ? value / 1000 : value;
-		return formatNumber(toDisplay(si, converted), spec.kind === 'depth' || spec.kind === 'length' ? 3 : spec.decimals ?? 4);
-	}
-	if (spec.kind === 'depth' || spec.kind === 'length') {
-		return typeof value === 'number' ? formatNumber(value / 1000, 3) : String(value);
-	}
-	return typeof value === 'number' ? formatNumber(value, spec.decimals ?? 4) : String(value);
-}
-
-/** A number without trailing zeros, at most `decimals` places. */
-export function formatNumber(value: number, decimals = 2): string {
-	if (!Number.isFinite(value)) {
-		return '';
-	}
-	const fixed = value.toFixed(decimals);
-	return fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed;
-}
-
-export interface IFieldValue {
-	/** The value to store; undefined clears the field. */
-	readonly value?: number | string;
-	readonly error?: string;
-}
-
-/** Thousands grouped by commas: 1,200 and 12,000 (Western) or 1,20,000 (South Asian). */
-const GROUPED = /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d*)?$/;
-
-/**
- * A typed number. Commas that group thousands (as Bangladeshi reports write "1,200 kPa") are
- * dropped; any other comma is refused rather than guessed as a decimal comma, so "1,200" can
- * never become 1.2.
- */
-function parseNumber(text: string): number | 'comma' {
-	if (!text.includes(',')) {
-		return Number(text);
-	}
-	return GROUPED.test(text) ? Number(text.replace(/,/g, '')) : 'comma';
-}
-
-/** Reads what the engineer typed into a field: the value to store, or why it is not valid. */
-export function parseField(spec: IFieldSpec, raw: string): IFieldValue {
-	const text = raw.trim();
-	if (!text) {
-		return spec.required ? { error: localize('soil.v.required', "{0} is required.", spec.label) } : {};
-	}
-	if (spec.kind === 'text') {
-		return { value: text };
-	}
-	if (spec.kind === 'soilType') {
-		return SOIL_TYPES.includes(text as SoilType) ? { value: text } : { error: localize('soil.v.soilType', "Pick one of: {0}.", SOIL_TYPES.join(', ')) };
-	}
-	// C13b: in US customary units a number is typed in the display unit (or with a unit of its
-	// own: "300 mm", `12'-6"`) and checked and stored in SI
-	const converted = convertedUnit(spec);
-	const number = converted ? parseQuantity(text, converted) ?? NaN : parseNumber(text);
-	if (number === 'comma') {
-		return { error: localize('soil.v.comma', "{0}: use a point for decimals (1.5); commas only group thousands (1,200).", spec.label) };
-	}
-	if (!Number.isFinite(number)) {
-		return { error: localize('soil.v.number', "{0} must be a number.", spec.label) };
-	}
-	if (spec.kind === 'integer' && !Number.isInteger(number)) {
-		return { error: localize('soil.v.integer', "{0} must be a whole number.", spec.label) };
-	}
-	const limit = (value: number) => converted ? inputText(value, converted) : value;
-	const unit = fieldUnitLabel(spec);
-	if (spec.min !== undefined && number < spec.min) {
-		return { error: localize('soil.v.min', "{0} must be at least {1}{2}.", spec.label, limit(spec.min), unit ? ` ${unit}` : '') };
-	}
-	if (spec.max !== undefined && number > spec.max) {
-		return { error: localize('soil.v.max', "{0} must be at most {1}{2}.", spec.label, limit(spec.max), unit ? ` ${unit}` : '') };
-	}
-	return { value: spec.kind === 'depth' || spec.kind === 'length' ? Math.round(number * 1000) : number };
-}
 
 // ───────────────────────────── whole-report checks ─────────────────────────────
 

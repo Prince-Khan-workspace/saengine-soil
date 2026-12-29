@@ -5,8 +5,9 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ILatLon, ISoilLocationResult, ISoilReport, ISoilSite, newSoilReport } from '../../browser/soilDocument.js';
+import { ISoilReport, ISoilSite, newSoilReport } from '../../browser/soilDocument.js';
 import { applyPlotEdit, codeSiteSuggestion, boreholePoints, boreholeXY, positionMismatch, syncPlacedXY, boundsOf, spreadLabels, compassPoint, formatBtm, formatDegrees, formatDistance, formatDms, formatLatLon, formatPlotArea, gridExtent, GRID_SIDES, gridSideLabel, inBangladesh, mapState, OSM_ATTRIBUTION, OSM_TILE_URL, outlineProject, outlineRings, parseLatLon, parsePlotLength, plotLonLat, plotProject, plotSideLabel, plotOriginAround, rectanglePlot, roadAfterDelete, sitePosition, tileSource } from '../../browser/soilMap.js';
+import { ILatLon, ISoilLocationResult } from '../../../saengineProject/common/siteCommands.js';
 
 function report(extra: Partial<ISoilReport> = {}): ISoilReport {
 	return {

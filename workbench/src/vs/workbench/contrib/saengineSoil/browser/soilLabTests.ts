@@ -4,8 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { fieldUnitLabel, formatNumber, IConsolidationPoint, IFieldSpec, IShearSpecimen, ISieve, ISoilSample, ITriaxialSpecimen, parseField } from './soilDocument.js';
+import { IConsolidationPoint, IShearSpecimen, ISieve, ISoilSample, ITriaxialSpecimen } from './soilDocument.js';
 import { ISheet, ISheetCellError, ISheetColumn, ISheetGroup, ISheetWrite, ISheetWriteResult } from './soilSheet.js';
+import { fieldUnitLabel, formatNumber, IFieldSpec, parseField } from '../../saengineProject/browser/fieldSpec.js';
 
 /*
  * The lab tests of one sample: the grain size analysis (sieves), the oedometer (e–log p), the

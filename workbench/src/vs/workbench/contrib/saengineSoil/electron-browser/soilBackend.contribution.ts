@@ -3,6 +3,7 @@
  *  Licensed under the AGPL-3.0-only license. See LICENSE in the repository root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import '../../saengineProject/electron-browser/plotCheck.contribution.js';
 import { isAbsolute } from '../../../../base/common/path.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
@@ -123,9 +124,9 @@ CommandsRegistry.registerCommand('saengine.soil.allowableBearing', async (access
 
 /**
  * Where the site class and the allowable bearing pressure come from (the soil report or the
- * settings). Internal: the Project Settings editor calls it by id.
+ * settings). Internal: the Project Settings editor calls it by id (SAEngine Codes registers it itself).
  */
-CommandsRegistry.registerCommand('saengine.soil.sources', async (accessor, args: { soilText?: string; settingsText?: string }) => {
+CommandsRegistry.registerCommand('saengine.soil.backend.sources', async (accessor, args: { soilText?: string; settingsText?: string }) => {
 	const python = resolvePython(accessor);
 	return accessor.get(IFemSolverService).soilSources(python, args.soilText, args.settingsText, accessor.get(ISaengineProjectService).project?.root.fsPath);
 });
@@ -139,12 +140,6 @@ CommandsRegistry.registerCommand('saengine.soil.sources', async (accessor, args:
 CommandsRegistry.registerCommand('saengine.soil.location', async (accessor, args: { readonly soilText: string; readonly bimText?: string; readonly settingsText?: string }) => {
 	const python = resolvePython(accessor);
 	return accessor.get(IFemSolverService).engine(python, 'soil/location', { soilText: args.soilText, bimText: args.bimText, settingsText: args.settingsText, projectRoot: accessor.get(ISaengineProjectService).project?.root.fsPath });
-});
-
-/** The plot and its envelope in project mm, and the floor plan's members outside them (Floor Plan warnings). */
-CommandsRegistry.registerCommand('saengine.soil.plotCheck', async (accessor, args: { readonly soilText: string; readonly floorPlanText: string; readonly objectsText?: string }) => {
-	const python = resolvePython(accessor);
-	return accessor.get(IFemSolverService).engine(python, 'soil/plotCheck', { soilText: args.soilText, floorPlanText: args.floorPlanText, objectsText: args.objectsText });
 });
 
 CommandsRegistry.registerCommand('saengine.soil.gisExport', async (accessor, args: { readonly projectRoot: string; readonly format: 'geojson' | 'gpkg'; readonly outPath: string }) => {

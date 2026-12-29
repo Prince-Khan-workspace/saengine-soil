@@ -8,11 +8,14 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { localize } from '../../../../nls.js';
-import { formatNumber, ILatLon, ISoilLocationResult, ISoilReport, PLANNING_DEFAULT_USE, PlanningNumberKey } from './soilDocument.js';
+import { ISoilReport, PLANNING_DEFAULT_USE, PlanningNumberKey } from './soilDocument.js';
 import { ensureMapLibreStyles, IMapLibreMap, IMapLibreMarker, IMapLibreModule, loadMapLibre } from './mapLibreModule.js';
 import { codeSiteSuggestion, boreholePoints, boundsOf, spreadLabels, compassPoint, envelopeProject, formatBtm, formatDms, formatLatLon, formatPlotArea, formatProjectPoint, gridExtent, GRID_SIDES, GridSide, gridSideLabel, ICodeSiteSuggestion, IMapPoint, inBangladesh, IPlotEdit, isGeoreferenced, ITileSource, LengthUnit, mapState, MapState, OSM_COPYRIGHT_URL, OSM_MAX_ZOOM, offlineNote, outlineProject, outlineRings, parseLatLon, parsePlotLength, plotLonLat, plotProject, plotSideLabel, plotOriginAround, rectanglePlot, roadAfterDelete, sitePosition } from './soilMap.js';
-import { niceStep, svg } from './soilLog.js';
+import { niceStep } from './soilLog.js';
 import { activeCodeName } from '../../../services/saengineProject/common/activeCodePack.js';
+import { formatNumber } from '../../saengineProject/browser/fieldSpec.js';
+import { ILatLon, ISoilLocationResult } from '../../saengineProject/common/siteCommands.js';
+import { svg } from '../../saengineProject/browser/svg.js';
 
 /*
  * The Map view of the soil report: the site and the boreholes on OpenStreetMap tiles (MapLibre

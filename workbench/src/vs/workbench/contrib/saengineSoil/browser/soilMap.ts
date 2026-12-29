@@ -4,7 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { boreholePosition, formatNumber, IBorehole, IBtm, ILatLon, IPlotSide, ISoilLocationResult, ISoilOverheadLine, ISoilPlanning, ISoilPlot, ISoilReport, ISoilSite, PLANNING_DEFAULT_USE } from './soilDocument.js';
+import { boreholePosition, IBorehole, ISoilOverheadLine, ISoilPlanning, ISoilPlot, ISoilReport, ISoilSite, PLANNING_DEFAULT_USE } from './soilDocument.js';
+import { formatNumber } from '../../saengineProject/browser/fieldSpec.js';
+import { IBtm, ILatLon, IPlotSide, ISoilLocationResult } from '../../saengineProject/common/siteCommands.js';
 
 /*
  * The model of the site map (soilMapView.ts), free of the DOM and of MapLibre: the tile source and

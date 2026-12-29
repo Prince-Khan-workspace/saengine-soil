@@ -7,8 +7,10 @@ import { $, addDisposableListener, append, EventType } from '../../../../base/br
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { localize } from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { formatNumber, ISoilReport } from './soilDocument.js';
-import { niceStep, svg } from './soilLog.js';
+import { ISoilReport } from './soilDocument.js';
+import { niceStep } from './soilLog.js';
+import { formatNumber } from '../../saengineProject/browser/fieldSpec.js';
+import { svg } from '../../saengineProject/browser/svg.js';
 
 /** The engine's equivalent-linear 1D site response (`soil/siteResponse`), registered in electron-browser. */
 export const SOIL_SITE_RESPONSE_COMMAND = 'saengine.soil.runSiteResponse';

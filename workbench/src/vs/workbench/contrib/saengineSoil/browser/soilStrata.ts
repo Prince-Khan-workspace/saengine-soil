@@ -7,9 +7,11 @@ import { $, addDisposableListener, append, EventType } from '../../../../base/br
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { localize } from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
-import { formatNumber, ISoilReport, IStrataFence, IStratigraphy, soilTypeLabel } from './soilDocument.js';
-import { appendSoilSwatch, niceStep, patternId, svg } from './soilLog.js';
+import { ISoilReport, IStrataFence, IStratigraphy, soilTypeLabel } from './soilDocument.js';
+import { appendSoilSwatch, niceStep, patternId } from './soilLog.js';
 import { ISiteResponseState, renderSiteResponse } from './soilSiteResponse.js';
+import { formatNumber } from '../../saengineProject/browser/fieldSpec.js';
+import { svg } from '../../saengineProject/browser/svg.js';
 
 /*
  * The Strata view of the soil report: the 3D stratigraphy of the site as a block diagram (the

@@ -6,10 +6,11 @@
 import { $, addDisposableListener, append, EventType } from '../../../../base/browser/dom.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { localize } from '../../../../nls.js';
-import { formatNumber, ISoilSample, parseField } from './soilDocument.js';
+import { ISoilSample } from './soilDocument.js';
 import { renderConsolidationChart, renderGrainSizeChart, renderShearChart } from './soilLabCharts.js';
 import { consolidationResult, directShearResult, grainSizeResult, hasLabTest, LAB_TESTS, LabTest, labSheet, pruneLabTests, triaxialResult } from './soilLabTests.js';
 import { IGridState, newGridState, SoilGrid } from './soilGrid.js';
+import { formatNumber, parseField } from '../../saengineProject/browser/fieldSpec.js';
 
 /*
  * The lab tests of the sample selected in the log sheet: a tab per test, the test's specimens in

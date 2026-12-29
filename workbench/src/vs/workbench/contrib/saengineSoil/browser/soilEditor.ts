@@ -47,12 +47,14 @@ import { partById } from '../../../services/saengineProject/common/saengineProje
 import { appendPropertyHeading, appendPropertyNote, appendPropertyRow, EditorFrame, IEditorFrameStatus } from '../../saengineProject/browser/editorFrame.js';
 import { RibbonSegmentedModel } from '../../saengineRibbon/browser/ribbonControls.js';
 import {
-	BOREHOLE_FIELDS, bearingSummary, boreholeDepth, DuplicateChoice, duplicateIds, hasLabData, mergeBoreholes, terminationDepth, boreholePosition, boreholeGround, checkSoilReport, choiceTitle, DESIGN_CHOICES, DESIGN_DEFAULTS, DESIGN_FIELDS, formatField, formatNumber, hasLiquefiable, IBearingCell, IBearingResult, IBorehole, IBoreholeResult, IFieldSpec,
-	ISoilComputeRequest, ISoilImportRequest, ISoilImportResult, ISoilProblem, ISoilReport, ISoilResults, ISoilTemplateRequest, ISoilTemplateResult, ISoilExportResult, SOIL_EXPORT_COMMAND, newBorehole, parseField,
-	IChoiceSpec, ISiteClassFlag, parseSoilReport, readSoilResults, splitError, REPORT_FIELDS, resultsBasis, serializeSoilReport, SOIL_COMPUTE_COMMAND, SOIL_IMPORT_COMMAND, SOIL_TEMPLATE_COMMAND, SOIL_TYPES, KS_LOW, siteClassLabel, siteFlagMeaning, siteFlagsOf, siltNeedsPlasticity, soilSummary, soilTypeLabel,
-	GisFormat, ILatLon, IOpenInQgisRequest, IOpenInQgisResult, ISoilGisExportRequest, ISoilGisExportResult, ISoilGisImportRequest, ISoilGisImportResult, ISoilLocationRequest, ISoilLocationResult, ISoilSample, QgisProgramResult,
-	MAP_TILE_ATTRIBUTION_SETTING, MAP_TILE_URL_SETTING, SOIL_GIS_EXPORT_COMMAND, SOIL_GIS_IMPORT_COMMAND, SOIL_LOCATION_COMMAND, SOIL_OPEN_IN_QGIS_COMMAND, SOIL_QGIS_PROGRAM_COMMAND,
-	GEO_HAZARDS, GeoHazardReview, idWords, INVESTIGATION_CHOICES, INVESTIGATION_FIELDS, fieldPlaceholder, fieldUnitLabel,
+	BOREHOLE_FIELDS, bearingSummary, boreholeDepth, DuplicateChoice, duplicateIds, hasLabData, mergeBoreholes, terminationDepth, boreholePosition,
+	boreholeGround, checkSoilReport, choiceTitle, DESIGN_CHOICES, DESIGN_DEFAULTS, DESIGN_FIELDS, hasLiquefiable, IBearingCell, IBearingResult,
+	IBorehole, IBoreholeResult, ISoilComputeRequest, ISoilImportRequest, ISoilImportResult, ISoilProblem, ISoilReport, ISoilResults, ISoilTemplateRequest,
+	ISoilTemplateResult, ISoilExportResult, SOIL_EXPORT_COMMAND, newBorehole, IChoiceSpec, ISiteClassFlag, parseSoilReport, readSoilResults, splitError,
+	REPORT_FIELDS, resultsBasis, serializeSoilReport, SOIL_COMPUTE_COMMAND, SOIL_IMPORT_COMMAND, SOIL_TEMPLATE_COMMAND, KS_LOW, siteClassLabel, siteFlagMeaning,
+	siteFlagsOf, siltNeedsPlasticity, soilSummary, soilTypeLabel, GisFormat, IOpenInQgisRequest, IOpenInQgisResult, ISoilGisExportRequest, ISoilGisExportResult,
+	ISoilGisImportRequest, ISoilGisImportResult, ISoilSample, QgisProgramResult, MAP_TILE_ATTRIBUTION_SETTING, MAP_TILE_URL_SETTING, SOIL_GIS_EXPORT_COMMAND, SOIL_GIS_IMPORT_COMMAND, SOIL_OPEN_IN_QGIS_COMMAND,
+	SOIL_QGIS_PROGRAM_COMMAND, GEO_HAZARDS, GeoHazardReview, idWords, INVESTIGATION_CHOICES, INVESTIGATION_FIELDS,
 } from './soilDocument.js';
 import { saveEditAtOnce } from './saveEditAtOnce.js';
 import { SoilEditorInput } from './soilEditorInput.js';
@@ -68,6 +70,8 @@ import { IMapViewState, ISoilMapHost, SoilMapView } from './soilMapView.js';
 import { SampleSheet, SPT_DRIVE, StrataSheet } from './soilSheet.js';
 import { activeCodeName, defaultCodeName } from '../../../services/saengineProject/common/activeCodePack.js';
 import { convertTextNodes } from '../../saengineProject/browser/displayUnitsTable.js';
+import { fieldPlaceholder, fieldUnitLabel, formatField, formatNumber, IFieldSpec, parseField, SOIL_TYPES } from '../../saengineProject/browser/fieldSpec.js';
+import { ILatLon, ISoilLocationRequest, ISoilLocationResult, SOIL_LOCATION_COMMAND } from '../../saengineProject/common/siteCommands.js';
 
 type View = SoilView;
 

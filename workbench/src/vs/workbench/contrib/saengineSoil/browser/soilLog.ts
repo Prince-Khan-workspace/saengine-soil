@@ -4,8 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { boreholeDepth, boreholeGround, formatNumber, IBorehole, IBoreholeResult, ISoilReport, SOIL_TYPES, SoilType, soilTypeLabel, terminationDepth } from './soilDocument.js';
+import { boreholeDepth, boreholeGround, IBorehole, IBoreholeResult, ISoilReport, soilTypeLabel, terminationDepth } from './soilDocument.js';
 import { sptBlows } from './soilSheet.js';
+import { formatNumber, SOIL_TYPES, SoilType } from '../../saengineProject/browser/fieldSpec.js';
+import { svg } from '../../saengineProject/browser/svg.js';
 
 /*
  * The drawings of the soil report, as plain SVG (no chart library): the borehole log (depth
@@ -15,28 +17,10 @@ import { sptBlows } from './soilSheet.js';
  * the theme's tokens, so the drawings follow light and dark themes.
  */
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 
 /** The height of one line of a layer's description in the log [px] (12 px text, 1.35 line height). */
 const DESCRIPTION_LINE = 16;
-
-type Attributes = { readonly [name: string]: string | number | undefined };
-
-/** Creates an SVG element in `parent`'s document and appends it. */
-export function svg<K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attributes: Attributes = {}, text?: string): SVGElementTagNameMap[K] {
-	const element = parent.ownerDocument.createElementNS(SVG_NS, tag);
-	for (const [name, value] of Object.entries(attributes)) {
-		if (value !== undefined) {
-			element.setAttribute(name, String(value));
-		}
-	}
-	if (text !== undefined) {
-		element.textContent = text;
-	}
-	parent.appendChild(element);
-	return element;
-}
 
 /** The ids of the hatch patterns of one editor (see {@link appendSoilPatterns}). */
 export function patternId(prefix: string, type: SoilType | string): string {
@@ -54,7 +38,7 @@ export function appendSoilPatterns(container: HTMLElement, prefix: string): SVGS
 		const size = type === 'rock' ? 16 : type === 'gravel' ? 12 : 8;
 		const pattern = svg(defs, 'pattern', { id: patternId(prefix, type), width: size, height: size, patternUnits: 'userSpaceOnUse' });
 		svg(pattern, 'rect', { width: size, height: size, class: `soil-bg soil-bg-${type}` });
-		const hatch = (tag: 'path' | 'circle', attributes: Attributes) => svg(pattern, tag, { ...attributes, class: 'soil-hatch' });
+		const hatch = (tag: 'path' | 'circle', attributes: { readonly [name: string]: string | number | undefined }) => svg(pattern, tag, { ...attributes, class: 'soil-hatch' });
 		switch (type) {
 			case 'clay':
 				hatch('path', { d: 'M0 2H8M0 6H8' });

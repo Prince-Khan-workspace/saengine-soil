@@ -6,9 +6,10 @@
 import assert from 'assert';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { bearingSummary, BOREHOLE_FIELDS, checkSoilReport, distanceFromSite, duplicateIds, hasLabData, mergeBoreholes, splitError, terminationDepth, choiceLabel, choiceTitle, DESIGN_CHOICES, hasLiquefiable, IBorehole, ISoilReport, LAYER_FIELDS, newBorehole, newSoilReport, nextBoreholeId, parseField, parseSoilReport, PRACTICE_CHOICE, readSoilResults, resultsBasis, siltNeedsPlasticity, siteFlagsOf, SPT_FIELDS, soilSummary } from '../../browser/soilDocument.js';
+import { bearingSummary, BOREHOLE_FIELDS, checkSoilReport, distanceFromSite, duplicateIds, hasLabData, mergeBoreholes, splitError, terminationDepth, choiceLabel, choiceTitle, DESIGN_CHOICES, hasLiquefiable, IBorehole, ISoilReport, LAYER_FIELDS, newBorehole, newSoilReport, nextBoreholeId, parseSoilReport, PRACTICE_CHOICE, readSoilResults, resultsBasis, siltNeedsPlasticity, siteFlagsOf, SPT_FIELDS, soilSummary } from '../../browser/soilDocument.js';
 import { SOIL_BACKEND_OUTPUT } from './soilBackendOutput.js';
 import { appendSoilPatterns, niceStep, renderBoreholeLog, renderFence, renderLiquefactionChart } from '../../browser/soilLog.js';
+import { parseField } from '../../../saengineProject/browser/fieldSpec.js';
 
 function borehole(id: string, extra: Partial<IBorehole> = {}): IBorehole {
 	return {

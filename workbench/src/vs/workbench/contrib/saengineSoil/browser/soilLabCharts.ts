@@ -4,9 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { formatNumber, IConsolidationPoint, IShearSpecimen, ISieve, ITriaxialSpecimen } from './soilDocument.js';
+import { IConsolidationPoint, IShearSpecimen, ISieve, ITriaxialSpecimen } from './soilDocument.js';
 import { FINES_SIZE, IShearResult } from './soilLabTests.js';
-import { niceStep, svg } from './soilLog.js';
+import { niceStep } from './soilLog.js';
+import { formatNumber } from '../../saengineProject/browser/fieldSpec.js';
+import { svg } from '../../saengineProject/browser/svg.js';
 
 /*
  * The charts of the lab tests, as plain SVG like the borehole log (soilLog.ts): the grain size
