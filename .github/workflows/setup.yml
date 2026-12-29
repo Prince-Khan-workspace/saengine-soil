@@ -14,9 +14,9 @@ jobs:
     name: Setup of SAEngine Soil
     permissions:
       contents: write
-    uses: Prince-Khan-workspace/saengine/.github/workflows/program-setup.yml@3a3e9db9deae332775afc08c68ea72f15dfc8a26
+    uses: Prince-Khan-workspace/saengine/.github/workflows/program-setup.yml@f4cfb67e3474e79ba0b18c06068d320a125ee07e
     with:
       program: soil
       version: 0.1.0
       release_tag: v0.1.0
-      source_ref: 3a3e9db9deae332775afc08c68ea72f15dfc8a26
+      source_ref: f4cfb67e3474e79ba0b18c06068d320a125ee07e
